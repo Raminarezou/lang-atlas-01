@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تکامل نقشه زبانی افغانستان و پیرامون (۱۰۰۰ پ.م. تا ۱۹۷۸ م.)</title>
+
+  <!-- Google Font: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- D3.js v7 & TopoJSON Client v3 -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #e6dfd1;
+      color: #222222;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      user-select: none;
+    }
+
+    #atlas-card {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      background-color: #f7f3ea;
+      border-left: 1px solid #d8cebc;
+      border-right: 1px solid #d8cebc;
+      box-shadow: 0 12px 40px rgba(34, 28, 20, 0.14);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 12px 0;
+      }
+      #atlas-card {
+        min-height: auto;
+        border: 1px solid #cfc4b0;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="atlas-card">
+
+    <!-- 1. COMPACT TOP HEADER -->
+    <header class="px-3.5 pt-3 pb-2 bg-[#f3ede0] border-b border-[#ddd4c3]">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <h1 class="text-[14px] sm:text-[15px] font-extrabold text-[#222222] leading-tight">
+          تکامل نقشه زبانی افغانستان و پیرامون
+        </h1>
+        <span id="stage-counter" class="text-[11px] font-bold text-[#6e5f4b] shrink-0">
+          ۱ از ۶
+        </span>
+      </div>
+
+      <!-- Live Era Badge + Year Counter -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-1.5">
+          <span id="era-badge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#c84b31] text-white leading-none">
+            مرحله ۱-
+          </span>
+          <span id="era-range" class="text-[11.5px] font-bold text-[#4a3e30]">
+            ۱۰۰۰ پ.م. تا ۲۰۰ م.
+          </span>
+        </div>
+        <span id="era-subtitle-tag" class="text-[10.5px] font-semibold text-[#7a6b58]">
+          بازسازی زبان‌شناختی
+        </span>
+      </div>
+
+      <!-- Thin Continuous Progress Bar -->
+      <div class="w-full h-1.5 bg-[#dfd6c5] rounded-full overflow-hidden" dir="ltr">
+        <div id="progress-bar" class="h-full bg-[#c84b31] rounded-full" style="width: 0%;"></div>
+      </div>
+    </header>
+
+    <!-- 2. LOCKED 480x440 SVG MAP (STRICTLY ZOOMED ON AFGHANISTAN & BORDERLANDS) -->
+    <main class="w-full bg-[#efe8d8] border-b border-[#ddd4c3] relative">
+      <svg id="atlas-svg" viewBox="0 0 480 440" style="width:100%; height:auto; display:block; overflow:hidden;" xmlns="http://www.w3.org/2000/svg"></svg>
+    </main>
+
+    <!-- 3. NARRATIVE CAPTION BOX (1-2 LINES) -->
+    <section class="px-3.5 py-2.5 bg-[#f7f3ea] border-b border-[#e3dac9]">
+      <div class="bg-[#efe9dc] border border-[#ddd3c0] rounded-xl px-3 py-2 min-h-[60px] flex items-center justify-center">
+        <p id="narrative-text" class="text-[12px] sm:text-[12.5px] leading-[1.65] font-medium text-[#2b241c] text-center transition-opacity duration-300">
+          در افق هخامنشی و اوستایی، نیاپشتو (هاشور) در قوس بدخشان–پامیر شکل می‌گیرد؛ باختری در شمال، فارسی در غرب و گندهاری در شرق است.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. CLEAN 2-COLUMN COMPACT LEGEND FOR ALL 8 LANGUAGES -->
+    <section class="px-3.5 py-2.5 bg-[#f7f3ea] border-b border-[#e3dac9]">
+      <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] font-medium text-[#2c251d]">
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#7c1d12]" style="background:#c84b31;"></span>
+          <span>پشتو / نیاپشتو</span>
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-dashed border-[#8f2419]" title="بازسازی" style="background:repeating-linear-gradient(45deg, rgba(200,75,49,0.22), rgba(200,75,49,0.22) 2px, rgba(200,75,49,0.82) 2px, rgba(200,75,49,0.82) 4px);"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#966a1d]" style="background:#dfa038;"></span>
+          <span>فارسی دری</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#7a4b1c]" style="background:#b87333;"></span>
+          <span>باختری</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#442c63]" style="background:#6a4c93;"></span>
+          <span>بلوچی</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#1a5952]" style="background:#2a8c82;"></span>
+          <span>هندوآریایی و داردی</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#2b4963]" style="background:#4a7091;"></span>
+          <span>ازبکی و ترکمنی</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#425e2c]" style="background:#6b8e4e;"></span>
+          <span>پامیری و نورستانی</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3 rounded-sm shrink-0 border border-[#68347d]" style="background:#9b59b6;"></span>
+          <span>اُرمُری و پراچی</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MINIMAL BOTTOM CONTROL BAR (ONLY 2 BUTTONS + STAGE INDICATOR) -->
+    <footer class="px-3.5 py-2.5 bg-[#f3ede0] flex items-center justify-between gap-2 mt-auto">
+      <div class="flex items-center gap-2 flex-1">
+        <button id="btn-play-pause" class="flex-1 py-2 px-4 rounded-xl bg-[#c84b31] hover:bg-[#b03c24] text-white text-[12.5px] font-extrabold shadow-sm cursor-pointer transition">
+          توقف
+        </button>
+        <button id="btn-replay" class="py-2 px-4 rounded-xl bg-[#e3dac8] hover:bg-[#d6cbb5] text-[#2b241c] text-[12.5px] font-bold cursor-pointer transition">
+          از نو
+        </button>
+      </div>
+      <div id="stage-dots" class="flex items-center gap-1 pr-1" dir="ltr">
+        <!-- 6 subtle stage dots -->
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STRICT REGIONAL PROJECTION USING MultiPoint (ZERO WORLD MAP BUG)
+      //    Longitude: 59.8°E to 75.2°E | Latitude: 27.8°N to 39.2°N
+      // =========================================================================
+      const WIDTH = 480;
+      const HEIGHT = 440;
+
+      const projection = d3.geoMercator()
+        .fitExtent([[8, 8], [472, 432]], {
+          type: 'MultiPoint',
+          coordinates: [[59.8, 27.8], [75.2, 39.2]]
+        })
+        .clipExtent([[0, 0], [480, 440]]);
+
+      const geoPath = d3.geoPath().projection(projection);
+
+      // Project [lon, lat] directly into 2D SVG pixels to avoid any spherical winding inversion
+      const closedPolygon = d3.line()
+        .x(d => projection(d)[0])
+        .y(d => projection(d)[1])
+        .curve(d3.curveCatmullRomClosed.alpha(0.5));
+
+      const openCurve = d3.line()
+        .x(d => projection(d)[0])
+        .y(d => projection(d)[1])
+        .curve(d3.curveCatmullRom.alpha(0.5));
+
+      const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      function toFa(n) {
+        return String(n).replace(/\d/g, d => faDigits[d]);
+      }
+
+      // =========================================================================
+      // 2. EMBEDDED FALLBACK OUTLINE + NEIGHBORING ISO FILTER
+      // =========================================================================
+      const ALLOWED_ISO = new Set(['004', '586', '364', '795', '860', '762', '156', '356']);
+
+      const AFGHANISTAN_FALLBACK_COORDS = [
+        [60.50, 35.60], [61.20, 35.62], [62.20, 35.15], [63.10, 35.85],
+        [64.50, 36.25], [65.70, 37.50], [67.80, 37.20], [69.50, 37.15],
+        [71.30, 38.45], [71.55, 37.05], [73.95, 37.35], [74.88, 37.25],
+        [74.40, 36.85], [72.55, 36.80], [71.55, 36.00], [71.20, 35.20],
+        [71.60, 34.50], [71.10, 34.10], [69.90, 33.95], [70.35, 33.30],
+        [69.40, 32.90], [69.30, 31.95], [68.20, 31.35], [66.50, 31.20],
+        [66.35, 30.85], [65.00, 29.50], [62.50, 29.40], [60.85, 29.85],
+        [61.70, 31.00], [60.80, 31.50], [60.55, 33.20]
+      ];
+
+      const DURAND_LINE_COORDS = [
+        [74.40, 36.85], [72.55, 36.80], [71.55, 36.00], [71.20, 35.20],
+        [71.60, 34.50], [71.10, 34.10], [69.90, 33.95], [70.35, 33.30],
+        [69.40, 32.90], [69.30, 31.95], [68.20, 31.35], [66.50, 31.20],
+        [66.35, 30.85], [65.00, 29.50], [62.50, 29.40], [60.85, 29.85]
+      ];
+
+      // Physical Geography: Mountains & 5 Main Rivers
+      const HINDUKUSH_COORDS = [[66.2, 34.5], [68.0, 35.0], [70.1, 35.65], [72.1, 36.35], [74.0, 36.95]];
+      const SULAIMAN_COORDS  = [[69.4, 33.3], [69.85, 32.4], [70.0, 31.5], [69.6, 30.5], [69.0, 29.7]];
+
+      const RIVERS = [
+        { name: 'آمودریا', width: 2.1, labelPos: [66.8, 37.75], rotate: -10, coords: [[73.8, 37.2], [71.5, 37.8], [69.5, 37.2], [67.8, 37.2], [65.7, 37.5], [63.5, 38.6]] },
+        { name: 'هریرود', width: 1.5, labelPos: [63.3, 34.55], rotate: -4, coords: [[66.2, 34.5], [64.2, 34.4], [62.2, 34.3], [61.2, 34.6], [61.2, 35.8]] },
+        { name: 'هلمند', width: 1.8, labelPos: [64.6, 32.25], rotate: -36, coords: [[68.2, 34.6], [66.5, 33.5], [65.0, 32.4], [64.36, 31.5], [63.8, 30.5], [62.3, 30.4], [61.7, 31.0]] },
+        { name: 'رود کابل', width: 1.6, labelPos: [70.6, 34.22], rotate: 14, coords: [[68.8, 34.4], [69.17, 34.53], [70.0, 34.5], [70.45, 34.43], [71.52, 34.05], [72.23, 33.90]] },
+        { name: 'رود سند', width: 2.4, labelPos: [71.65, 31.3], rotate: -74, coords: [[74.6, 35.5], [73.2, 35.4], [72.6, 34.0], [72.2, 33.9], [71.6, 32.9], [71.2, 32.0], [70.8, 31.0], [70.5, 29.8], [69.4, 28.0]] }
+      ];
+
+      // 6 Fixed Reference Cities
+      const FIXED_CITIES = [
+        { name: 'هرات', lon: 62.20, lat: 34.35, dx: -7, dy: -5, anchor: 'end' },
+        { name: 'بلخ', lon: 66.90, lat: 36.76, dx: 0, dy: -8, anchor: 'middle' },
+        { name: 'کابل', lon: 69.17, lat: 34.53, dx: -7, dy: -5, anchor: 'end' },
+        { name: 'غزنی', lon: 68.42, lat: 33.55, dx: -7, dy: 4, anchor: 'end' },
+        { name: 'قندهار', lon: 65.71, lat: 31.63, dx: -7, dy: 12, anchor: 'end' },
+        { name: 'پیشاور', lon: 71.52, lat: 34.01, dx: 7, dy: 4, anchor: 'start' }
+      ];
+
+      // Contextual Labels (shown only in relevant stages)
+      const CONTEXT_LABELS = [
+        { id: 'ctx-nimroz', name: 'نیمروز', lon: 61.90, lat: 30.85, dx: 0, dy: 12, anchor: 'middle', stages: [2, 3, 4, 5] },
+        { id: 'ctx-harnai', name: 'هَرنای', lon: 67.94, lat: 30.10, dx: 0, dy: 12, anchor: 'middle', stages: [2] },
+        { id: 'ctx-swat',   name: 'سوات',   lon: 72.36, lat: 34.77, dx: 7, dy: -5, anchor: 'start',  stages: [3, 4] },
+        { id: 'ctx-kunduz', name: 'قندوز',  lon: 68.86, lat: 36.73, dx: 7, dy: -5, anchor: 'start',  stages: [5] }
+      ];
+
+      // =========================================================================
+      // 3. 8-LANGUAGE POLYGON GEOMETRIES & 6 CHRONOLOGICAL STAGES
+      // =========================================================================
+      const PERSIAN_WEST_COORDS = [
+        [59.8, 35.8], [61.5, 36.1], [63.4, 35.8], [64.4, 34.5], [64.6, 32.8],
+        [64.2, 31.0], [62.8, 29.8], [60.6, 29.9], [59.8, 32.5]
+      ];
+      const PERSIAN_BROAD_COORDS = [
+        [59.8, 35.8], [61.6, 36.2], [63.6, 37.3], [66.0, 37.5], [68.5, 37.2],
+        [70.3, 37.2], [70.5, 36.0], [69.8, 35.1], [69.3, 34.5], [68.7, 34.0],
+        [67.5, 33.5], [66.2, 32.8], [64.5, 32.2], [62.6, 31.6], [61.0, 30.6],
+        [59.8, 30.8], [59.8, 33.5]
+      ];
+      const BACTRIAN_COORDS = [
+        [63.2, 35.8], [64.6, 36.3], [65.7, 37.5], [67.8, 37.2], [69.6, 37.2],
+        [70.6, 36.8], [70.5, 35.8], [69.4, 35.3], [68.2, 34.9], [66.8, 34.8],
+        [65.4, 35.0], [64.0, 35.3]
+      ];
+      const PAMIRI_COORDS = [
+        [70.4, 37.2], [71.5, 38.5], [74.0, 38.6], [74.9, 37.4], [74.8, 36.0],
+        [73.2, 35.6], [71.6, 35.4], [70.5, 35.1], [70.2, 35.7], [70.5, 36.4]
+      ];
+
+      // Balochi (#6a4c93)
+      const BALOCHI_ENTRY = [
+        [59.8, 30.6], [60.8, 30.8], [61.6, 30.4], [62.1, 29.5], [62.0, 28.2],
+        [60.8, 27.9], [59.8, 28.1], [59.8, 29.4]
+      ];
+      const BALOCHI_FULL = [
+        [59.8, 31.3], [61.3, 31.6], [62.8, 31.1], [64.4, 30.7], [66.1, 30.2],
+        [67.2, 29.4], [67.4, 28.1], [63.5, 27.9], [59.8, 28.0], [59.8, 29.8]
+      ];
+
+      // Turkic — Uzbek & Turkmen (#4a7091)
+      const TURKIC_FRINGE = [
+        [62.2, 37.6], [64.0, 38.2], [65.8, 38.0], [67.8, 37.7], [69.4, 37.5],
+        [69.2, 37.0], [67.2, 37.0], [65.4, 37.1], [63.6, 37.0], [62.3, 37.0]
+      ];
+      const TURKIC_PLAINS = [
+        [62.0, 36.2], [63.8, 37.5], [65.8, 37.7], [68.4, 37.4], [69.8, 37.3],
+        [69.6, 36.1], [68.2, 35.8], [66.2, 35.6], [64.2, 35.5], [62.5, 35.5]
+      ];
+
+      // Ormuri & Parachi (#9b59b6)
+      const ORMURI_ZABUL = [
+        [68.9, 35.25], [69.6, 35.25], [69.65, 34.7], [69.35, 34.0],
+        [68.95, 33.2], [68.2, 33.1], [67.8, 33.7], [68.3, 34.4], [68.8, 34.8]
+      ];
+      const ORMURI_ISLANDS = [
+        [[69.25, 35.22], [69.62, 35.26], [69.75, 35.08], [69.55, 34.96], [69.26, 35.00]],
+        [[68.80, 34.06], [69.10, 34.06], [69.12, 33.86], [68.82, 33.86]],
+        [[69.68, 32.58], [69.88, 32.58], [69.90, 32.45], [69.69, 32.45]]
+      ];
+
+      // Indo-Aryan / Gandhari / Dardic (#2a8c82)
+      const DARDIC_BROAD = [
+        [69.5, 34.9], [70.5, 35.15], [71.8, 35.4], [73.4, 35.5], [74.9, 34.8],
+        [74.9, 31.2], [74.0, 28.2], [70.5, 28.3], [70.1, 30.2], [70.6, 31.9],
+        [70.8, 33.4], [70.2, 34.2], [69.6, 34.5]
+      ];
+      const DARDIC_RETREATED = [
+        [69.9, 35.05], [70.7, 35.20], [71.9, 35.50], [73.4, 35.60], [74.9, 34.90],
+        [74.9, 31.20], [74.0, 28.20], [70.4, 28.30], [70.2, 30.40], [70.8, 32.00],
+        [71.4, 33.20], [72.6, 33.90], [72.8, 34.95], [71.2, 35.00]
+      ];
+
+      // Pashto / Proto-Pashto (#c84b31)
+      const PASHTO_S_M1 = [
+        [69.8, 37.3], [71.2, 37.8], [72.8, 37.5], [73.1, 36.4],
+        [72.2, 35.6], [70.6, 35.5], [69.6, 36.2]
+      ];
+      const PASHTO_S0 = [
+        [69.2, 34.2], [70.2, 33.9], [70.6, 32.9], [70.3, 31.5],
+        [69.6, 30.4], [68.2, 30.1], [68.4, 31.5], [68.8, 33.0]
+      ];
+      const PASHTO_S1 = [
+        [69.15, 33.80], [70.15, 33.55], [70.65, 32.75], [70.30, 31.60],
+        [69.65, 30.45], [68.20, 29.95], [67.85, 30.35], [68.65, 31.65], [68.85, 33.15]
+      ];
+      const PASHTO_S2 = [
+        [68.50, 33.90], [69.60, 34.10], [70.40, 34.60], [71.40, 34.85], [72.45, 34.95],
+        [72.65, 34.40], [72.20, 33.85], [71.20, 33.25], [70.65, 32.40], [70.35, 31.40],
+        [69.75, 30.30], [67.90, 30.00], [66.60, 30.85], [65.30, 31.40], [65.45, 32.00],
+        [67.10, 32.85]
+      ];
+      const PASHTO_S3 = [
+        [67.80, 33.65], [68.90, 34.20], [69.90, 34.55], [71.20, 34.90], [72.45, 35.05],
+        [72.70, 34.40], [72.20, 33.80], [71.30, 33.00], [70.70, 32.00], [70.30, 30.80],
+        [69.60, 29.85], [67.70, 29.95], [66.10, 30.45], [64.40, 30.85], [62.20, 31.55],
+        [62.10, 33.05], [63.80, 32.75], [65.40, 32.95], [66.70, 33.30]
+      ];
+
+      // 4 Northern Naqelin Islands (Stage 4)
+      const NAQELIN_ISLANDS = [
+        [[68.45, 37.12], [69.15, 37.18], [69.32, 36.75], [69.18, 36.22], [68.92, 35.82], [68.42, 35.92], [68.38, 36.45], [68.42, 36.88]],
+        [[66.30, 36.96], [66.98, 37.02], [67.04, 36.72], [66.72, 36.58], [66.28, 36.68]],
+        [[64.50, 36.12], [65.15, 36.75], [65.72, 36.68], [65.55, 36.15], [65.10, 35.72], [64.48, 35.75]],
+        [[62.20, 35.45], [63.05, 35.72], [63.92, 35.65], [63.82, 35.22], [62.95, 35.10], [62.22, 35.18]]
+      ];
+
+      // 6 Chronological Stages (~7 seconds each = 42s total loop)
+      const STAGES = [
+        {
+          badge: 'مرحله ۱-',
+          range: '۱۰۰۰ پ.م. – ۲۰۰ م.',
+          tag: 'بازسازی زبان‌شناختی',
+          narrative: 'نیاپشتو (هاشور) در قوس بدخشان–پامیر و پیوند سکایی؛ باختری در شمال، فارسی باستان در غرب، گندهاری در شرق و پامیری در شمال‌شرق.',
+          pashtoCoords: PASHTO_S_M1,
+          pashtoHatched: true,
+          persianCoords: PERSIAN_WEST_COORDS,
+          bactrianOp: 0.64,
+          balochiOp: 0,
+          balochiCoords: BALOCHI_ENTRY,
+          turkicOp: 0,
+          turkicCoords: TURKIC_FRINGE,
+          dardicCoords: DARDIC_BROAD,
+          ormuriBroadOp: 0,
+          ormuriIslandsOp: 0,
+          urbanRingsOp: 0,
+          naqelinOp: 0,
+          showDurand: false,
+          arrows: [
+            { color: '#8f1d14', coords: [[68.6, 36.1], [69.9, 35.8], [71.1, 36.2]] }
+          ]
+        },
+        {
+          badge: 'مرحله ۰',
+          range: 'سده ۳ – ۹ م.',
+          tag: 'دوره ساسانی و هپتالی',
+          narrative: 'همگرایی پشتوی آغازین (هاشور) به سوی کوه‌های سلیمان؛ باختری در شمال، فارسی میانه در غرب، گندهاری در شرق و اُرمُری/پراچی در زابل–لوگر.',
+          pashtoCoords: PASHTO_S0,
+          pashtoHatched: true,
+          persianCoords: PERSIAN_WEST_COORDS,
+          bactrianOp: 0.64,
+          balochiOp: 0,
+          balochiCoords: BALOCHI_ENTRY,
+          turkicOp: 0,
+          turkicCoords: TURKIC_FRINGE,
+          dardicCoords: DARDIC_BROAD,
+          ormuriBroadOp: 0.62,
+          ormuriIslandsOp: 0,
+          urbanRingsOp: 0,
+          naqelinOp: 0,
+          showDurand: false,
+          arrows: [
+            { color: '#8f1d14', coords: [[70.6, 36.0], [70.1, 34.6], [69.7, 33.3]] }
+          ]
+        },
+        {
+          badge: 'مرحله ۱',
+          range: 'سده ۱۰ – ۱۲ م.',
+          tag: 'هسته مستند سلیمان',
+          narrative: 'تثبیت هسته قطعی پشتو در کوه‌های سلیمان تا هَرنای؛ حل‌شدن باختری در فارسی دری؛ ورود بلوچی از جنوب‌غرب به نیمروز و ورود تدریجی ترکی در آمودریا.',
+          pashtoCoords: PASHTO_S1,
+          pashtoHatched: false,
+          persianCoords: PERSIAN_BROAD_COORDS,
+          bactrianOp: 0,
+          balochiOp: 0.66,
+          balochiCoords: BALOCHI_ENTRY,
+          turkicOp: 0.48,
+          turkicCoords: TURKIC_FRINGE,
+          dardicCoords: DARDIC_BROAD,
+          ormuriBroadOp: 0,
+          ormuriIslandsOp: 1,
+          urbanRingsOp: 0,
+          naqelinOp: 0,
+          showDurand: false,
+          arrows: [
+            { color: '#52347a', coords: [[59.9, 29.2], [60.9, 29.7], [61.8, 30.1]] }
+          ]
+        },
+        {
+          badge: 'مرحله ۲',
+          range: 'سده ۱۳ – ۱۶ م.',
+          tag: 'پس از مغول تا بابرنامه',
+          narrative: 'خروج قبایل پشتون از سلیمان به قندهار، غزنی، ننگرهار، پیشاور و سوات و عقب‌نشینی داردی؛ تثبیت بلوچی در نیمروز و گسترش ازبکی/ترکمنی در شمال.',
+          pashtoCoords: PASHTO_S2,
+          pashtoHatched: false,
+          persianCoords: PERSIAN_BROAD_COORDS,
+          bactrianOp: 0,
+          balochiOp: 0.68,
+          balochiCoords: BALOCHI_FULL,
+          turkicOp: 0.58,
+          turkicCoords: TURKIC_PLAINS,
+          dardicCoords: DARDIC_RETREATED,
+          ormuriBroadOp: 0,
+          ormuriIslandsOp: 1,
+          urbanRingsOp: 0,
+          naqelinOp: 0,
+          showDurand: false,
+          arrows: [
+            { color: '#8f1d14', coords: [[69.2, 31.8], [67.5, 31.5], [65.8, 31.65]] },
+            { color: '#8f1d14', coords: [[69.4, 32.7], [68.9, 33.3], [68.5, 33.70]] },
+            { color: '#8f1d14', coords: [[69.8, 33.6], [70.4, 34.3], [71.4, 34.05]] },
+            { color: '#8f1d14', coords: [[70.6, 34.4], [71.5, 34.8], [72.3, 34.78]] }
+          ]
+        },
+        {
+          badge: 'مرحله ۳',
+          range: 'سده ۱۷ – ۱۸ م.',
+          tag: 'عصر هوتکی و درانی',
+          narrative: 'تکمیل هلال پیوسته پشتو در جنوب و شرق با حفظ مراکز شهری فارسی (کابل و هرات)؛ تثبیت بلوچی در جنوب‌غرب و ازبکی/ترکمنی در شمال هندوکش.',
+          pashtoCoords: PASHTO_S3,
+          pashtoHatched: false,
+          persianCoords: PERSIAN_BROAD_COORDS,
+          bactrianOp: 0,
+          balochiOp: 0.68,
+          balochiCoords: BALOCHI_FULL,
+          turkicOp: 0.60,
+          turkicCoords: TURKIC_PLAINS,
+          dardicCoords: DARDIC_RETREATED,
+          ormuriBroadOp: 0,
+          ormuriIslandsOp: 1,
+          urbanRingsOp: 1,
+          naqelinOp: 0,
+          showDurand: false,
+          arrows: []
+        },
+        {
+          badge: 'مرحله ۴',
+          range: '۱۸۸۰ – ۱۹۷۸ م.',
+          tag: 'خط دیورند و سیاست ناقلین',
+          narrative: 'ترسیم خط دیورند (۱۸۹۳)؛ انتقال ناقلین و طرح‌های آبیاری از جنوب و شرق به شمال و شکل‌گیری جزایر پشتوزبان در قندوز–بغلان، بلخ، فاریاب و بادغیس.',
+          pashtoCoords: PASHTO_S3,
+          pashtoHatched: false,
+          persianCoords: PERSIAN_BROAD_COORDS,
+          bactrianOp: 0,
+          balochiOp: 0.68,
+          balochiCoords: BALOCHI_FULL,
+          turkicOp: 0.60,
+          turkicCoords: TURKIC_PLAINS,
+          dardicCoords: DARDIC_RETREATED,
+          ormuriBroadOp: 0,
+          ormuriIslandsOp: 1,
+          urbanRingsOp: 0,
+          naqelinOp: 1,
+          showDurand: true,
+          arrows: [
+            { color: '#8f1d14', coords: [[68.4, 33.5], [68.1, 34.9], [68.7, 36.45]] },
+            { color: '#8f1d14', coords: [[68.2, 33.6], [67.2, 35.2], [66.7, 36.75]] },
+            { color: '#8f1d14', coords: [[66.0, 32.0], [65.2, 34.1], [65.0, 36.15]] },
+            { color: '#8f1d14', coords: [[65.5, 31.7], [63.3, 33.2], [63.2, 35.35]] }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 4. BUILD SVG LAYERS
+      // =========================================================================
+      const svg = d3.select('#atlas-svg');
+
+      svg.append('style').text(`
+        text { font-family: 'Vazirmatn', Tahoma, sans-serif; user-select: none; }
+        .halo { paint-order: stroke; stroke: #f5efe2; stroke-width: 3.4px; stroke-linejoin: round; stroke-linecap: round; }
+      `);
+
+      const defs = svg.append('defs');
+
+      // Diagonal Hatch Pattern for Proto-Pashto (Stages -1 & 0)
+      const hatch = defs.append('pattern')
+        .attr('id', 'pashto-hatch')
+        .attr('width', 7).attr('height', 7)
+        .attr('patternTransform', 'rotate(45 0 0)')
+        .attr('patternUnits', 'userSpaceOnUse');
+      hatch.append('rect').attr('width', 7).attr('height', 7).attr('fill', '#c84b31').attr('fill-opacity', 0.22);
+      hatch.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 7).attr('stroke', '#c84b31').attr('stroke-width', 2.2).attr('stroke-opacity', 0.8);
+
+      // Arrowhead markers
+      function addMarker(id, fill) {
+        defs.append('marker')
+          .attr('id', id)
+          .attr('viewBox', '0 -5 10 10')
+          .attr('refX', 8.5).attr('refY', 0)
+          .attr('markerWidth', 6).attr('markerHeight', 6)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0,-4 L9,0 L0,4 L2,0 Z')
+          .attr('fill', fill);
+      }
+      addMarker('arr-red', '#8f1d14');
+      addMarker('arr-violet', '#52347a');
+
+      // Parchment Base
+      svg.append('rect').attr('width', WIDTH).attr('height', HEIGHT).attr('fill', '#f2ebdc');
+
+      const gBasemap  = svg.append('g').attr('id', 'layer-basemap');
+      const gLangs    = svg.append('g').attr('id', 'layer-langs');
+      const gNaqelin  = svg.append('g').attr('id', 'layer-naqelin');
+      const gPhysical = svg.append('g').attr('id', 'layer-physical');
+      const gDurand   = svg.append('g').attr('id', 'layer-durand');
+      const gArrows   = svg.append('g').attr('id', 'layer-arrows');
+      const gCities   = svg.append('g').attr('id', 'layer-cities');
+
+      // Immediate Fallback Afghanistan Outline (upgraded seamlessly by 50m TopoJSON)
+      const fallbackOutline = gBasemap.append('path')
+        .attr('d', closedPolygon(AFGHANISTAN_FALLBACK_COORDS))
+        .attr('fill', '#e9e0cc')
+        .attr('stroke', '#b5a78e')
+        .attr('stroke-width', 1.1);
+
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+        .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+        .then(world => {
+          const allCountries = topojson.feature(world, world.objects.countries).features;
+          const regional = allCountries.filter(f => ALLOWED_ISO.has(String(f.id).padStart(3, '0')));
+          if (regional.length > 0) {
+            fallbackOutline.remove();
+            gBasemap.selectAll('path.country')
+              .data(regional)
+              .enter().append('path')
+              .attr('class', 'country')
+              .attr('d', geoPath)
+              .attr('fill', d => String(d.id).padStart(3, '0') === '004' ? '#ebe2ce' : '#f4eee0')
+              .attr('stroke', d => String(d.id).padStart(3, '0') === '004' ? '#9e9078' : '#c9beaa')
+              .attr('stroke-width', d => String(d.id).padStart(3, '0') === '004' ? 1.2 : 0.8);
+          }
+        })
+        .catch(() => {});
+
+      // 8 Language Paths
+      const elPersian = gLangs.append('path')
+        .attr('d', closedPolygon(PERSIAN_WEST_COORDS))
+        .attr('fill', '#dfa038').attr('fill-opacity', 0.54)
+        .attr('stroke', '#9e701c').attr('stroke-width', 0.85);
+
+      const elBactrian = gLangs.append('path')
+        .attr('d', closedPolygon(BACTRIAN_COORDS))
+        .attr('fill', '#b87333').attr('fill-opacity', 0.64)
+        .attr('stroke', '#7a4b1c').attr('stroke-width', 0.9);
+
+      gLangs.append('path')
+        .attr('d', closedPolygon(PAMIRI_COORDS))
+        .attr('fill', '#6b8e4e').attr('fill-opacity', 0.60)
+        .attr('stroke', '#425e2c').attr('stroke-width', 0.9);
+
+      const elTurkic = gLangs.append('path')
+        .attr('d', closedPolygon(TURKIC_FRINGE))
+        .attr('fill', '#4a7091').attr('fill-opacity', 0)
+        .attr('stroke', '#2b4963').attr('stroke-width', 0.9).attr('stroke-opacity', 0);
+
+      const elBalochi = gLangs.append('path')
+        .attr('d', closedPolygon(BALOCHI_ENTRY))
+        .attr('fill', '#6a4c93').attr('fill-opacity', 0)
+        .attr('stroke', '#442c63').attr('stroke-width', 1.0).attr('stroke-opacity', 0);
+
+      const elDardic = gLangs.append('path')
+        .attr('d', closedPolygon(DARDIC_BROAD))
+        .attr('fill', '#2a8c82').attr('fill-opacity', 0.58)
+        .attr('stroke', '#1a5952').attr('stroke-width', 0.95);
+
+      const elOrmuriBroad = gLangs.append('path')
+        .attr('d', closedPolygon(ORMURI_ZABUL))
+        .attr('fill', '#9b59b6').attr('fill-opacity', 0)
+        .attr('stroke', '#68347d').attr('stroke-width', 0.9).attr('stroke-opacity', 0);
+
+      const gOrmuriIslands = gLangs.append('g').attr('opacity', 0);
+      ORMURI_ISLANDS.forEach(r => {
+        gOrmuriIslands.append('path')
+          .attr('d', closedPolygon(r))
+          .attr('fill', '#9b59b6').attr('fill-opacity', 0.85)
+          .attr('stroke', '#68347d').attr('stroke-width', 0.9);
+      });
+
+      const elPashtoHatched = gLangs.append('path')
+        .attr('d', closedPolygon(PASHTO_S_M1))
+        .attr('fill', 'url(#pashto-hatch)')
+        .attr('stroke', '#8f2419').attr('stroke-width', 1.9).attr('stroke-dasharray', '5,4')
+        .attr('opacity', 1);
+
+      const elPashtoSolid = gLangs.append('path')
+        .attr('d', closedPolygon(PASHTO_S_M1))
+        .attr('fill', '#c84b31').attr('fill-opacity', 0.72)
+        .attr('stroke', '#7c1d12').attr('stroke-width', 1.7)
+        .attr('opacity', 0);
+
+      // 4 Northern Naqelin Islands (Stage 4)
+      NAQELIN_ISLANDS.forEach(r => {
+        gNaqelin.append('path')
+          .attr('d', closedPolygon(r))
+          .attr('fill', '#c84b31').attr('fill-opacity', 0.76)
+          .attr('stroke', '#7c1d12').attr('stroke-width', 1.4).attr('stroke-dasharray', '4,2');
+      });
+      gNaqelin.attr('opacity', 0);
+
+      // Physical Geography: Mountain Ridges & 5 Rivers
+      [HINDUKUSH_COORDS, SULAIMAN_COORDS].forEach(c => {
+        gPhysical.append('path')
+          .attr('d', openCurve(c))
+          .attr('fill', 'none').attr('stroke', '#6e5c47').attr('stroke-width', 3.2)
+          .attr('stroke-dasharray', '2,5').attr('opacity', 0.45);
+      });
+
+      const [hkx, hky] = projection([70.1, 35.72]);
+      gPhysical.append('text')
+        .attr('transform', `translate(${hkx},${hky}) rotate(-22)`)
+        .attr('text-anchor', 'middle').attr('font-size', 9.5).attr('font-weight', '700')
+        .attr('fill', '#524331').attr('opacity', 0.85).attr('class', 'halo').text('هندوکش');
+
+      const [slx, sly] = projection([69.88, 31.65]);
+      gPhysical.append('text')
+        .attr('transform', `translate(${slx},${sly}) rotate(80)`)
+        .attr('text-anchor', 'middle').attr('font-size', 9.2).attr('font-weight', '700')
+        .attr('fill', '#524331').attr('opacity', 0.85).attr('class', 'halo').text('کوه‌های سلیمان');
+
+      RIVERS.forEach(r => {
+        const d = openCurve(r.coords);
+        gPhysical.append('path').attr('d', d).attr('fill', 'none').attr('stroke', '#dfedf5').attr('stroke-width', r.width + 1.4).attr('stroke-linecap', 'round').attr('opacity', 0.65);
+        gPhysical.append('path').attr('d', d).attr('fill', 'none').attr('stroke', '#3d7699').attr('stroke-width', r.width).attr('stroke-linecap', 'round');
+        const [rx, ry] = projection(r.labelPos);
+        gPhysical.append('text')
+          .attr('transform', `translate(${rx},${ry}) rotate(${r.rotate})`)
+          .attr('text-anchor', 'middle').attr('font-size', 9).attr('font-weight', '700')
+          .attr('fill', '#1f5373').attr('class', 'halo').text(r.name);
+      });
+
+      // Animated Durand Line (1893) for Stage 4
+      const elDurand = gDurand.append('path')
+        .attr('d', openCurve(DURAND_LINE_COORDS))
+        .attr('fill', 'none').attr('stroke', '#b31b12').attr('stroke-width', 2.4);
+      const durandLen = elDurand.node().getTotalLength();
+      elDurand.attr('stroke-dasharray', `${durandLen} ${durandLen}`).attr('stroke-dashoffset', durandLen).attr('opacity', 0);
+
+      const [dlx, dly] = projection([69.5, 32.35]);
+      const elDurandLabel = gDurand.append('text')
+        .attr('transform', `translate(${dlx},${dly}) rotate(-62)`)
+        .attr('text-anchor', 'middle').attr('font-size', 9.8).attr('font-weight', '800')
+        .attr('fill', '#9e120a').attr('class', 'halo').attr('opacity', 0).text('خط دیورند ۱۸۹۳');
+
+      // Stage 3 Golden Urban Rings on Kabul & Herat
+      const gUrbanRings = gCities.append('g').attr('opacity', 0);
+      ['کابل', 'هرات'].forEach(nm => {
+        const c = FIXED_CITIES.find(x => x.name === nm);
+        const [cx, cy] = projection([c.lon, c.lat]);
+        gUrbanRings.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 8.5)
+          .attr('fill', 'rgba(223,160,56,0.32)').attr('stroke', '#966a1d').attr('stroke-width', 1.6);
+      });
+
+      // 6 Fixed Reference Cities
+      FIXED_CITIES.forEach(c => {
+        const [cx, cy] = projection([c.lon, c.lat]);
+        gCities.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 2.8)
+          .attr('fill', '#222222').attr('stroke', '#f7f3ea').attr('stroke-width', 1.2);
+        gCities.append('text').attr('x', cx + c.dx).attr('y', cy + c.dy).attr('text-anchor', c.anchor)
+          .attr('font-size', 10.6).attr('font-weight', '800').attr('fill', '#1f1912').attr('class', 'halo')
+          .text(c.name);
+      });
+
+      // Contextual Labels (shown only when relevant)
+      const ctxEls = CONTEXT_LABELS.map(c => {
+        const [cx, cy] = projection([c.lon, c.lat]);
+        const grp = gCities.append('g').attr('opacity', 0);
+        grp.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 2.2)
+          .attr('fill', '#524331').attr('stroke', '#f7f3ea').attr('stroke-width', 1);
+        grp.append('text').attr('x', cx + c.dx).attr('y', cy + c.dy).attr('text-anchor', c.anchor)
+          .attr('font-size', 9.6).attr('font-weight', '700').attr('fill', '#403426').attr('class', 'halo')
+          .text(c.name);
+        return { grp, stages: c.stages };
+      });
+
+      // =========================================================================
+      // 5. SMOOTH D3 TRANSITION ENGINE (6 STAGES × 7s = 42s LOOP)
+      // =========================================================================
+      const STAGE_DURATION_MS = 7000;
+      const TRANSITION_MS = 1400;
+
+      let currentStage = 0;
+      let isPlaying = true;
+      let elapsedInStage = 0;
+      let lastFrame = performance.now();
+
+      // Build 6 stage indicator dots
+      const dotsContainer = document.getElementById('stage-dots');
+      STAGES.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'stage-dot w-2 h-2 rounded-full transition-all duration-300';
+        dot.style.backgroundColor = idx === 0 ? '#c84b31' : '#cfc4b0';
+        dotsContainer.appendChild(dot);
+      });
+
+      const elStageCounter = document.getElementById('stage-counter');
+      const elEraBadge = document.getElementById('era-badge');
+      const elEraRange = document.getElementById('era-range');
+      const elEraTag = document.getElementById('era-subtitle-tag');
+      const elNarrative = document.getElementById('narrative-text');
+      const elProgress = document.getElementById('progress-bar');
+
+      function applyStage(idx, instant = false) {
+        currentStage = idx;
+        elapsedInStage = 0;
+        const st = STAGES[idx];
+        const dur = instant ? 0 : TRANSITION_MS;
+
+        // Update Header & Caption
+        elStageCounter.textContent = `${toFa(idx + 1)} از ${toFa(STAGES.length)}`;
+        elEraBadge.textContent = st.badge;
+        elEraRange.textContent = st.range;
+        elEraTag.textContent = st.tag;
+
+        if (instant) {
+          elNarrative.textContent = st.narrative;
+        } else {
+          elNarrative.style.opacity = '0';
+          setTimeout(() => {
+            elNarrative.textContent = st.narrative;
+            elNarrative.style.opacity = '1';
+          }, 220);
+        }
+
+        // Update Stage Dots
+        document.querySelectorAll('.stage-dot').forEach((d, i) => {
+          d.style.backgroundColor = i <= idx ? '#c84b31' : '#cfc4b0';
+          d.style.transform = i === idx ? 'scale(1.3)' : 'scale(1)';
+        });
+
+        // Smooth D3 Transitions for All 8 Languages
+        const pashtoD = closedPolygon(st.pashtoCoords);
+        elPashtoHatched.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('d', pashtoD).attr('opacity', st.pashtoHatched ? 1 : 0);
+        elPashtoSolid.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('d', pashtoD).attr('opacity', st.pashtoHatched ? 0 : 1);
+
+        elPersian.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('d', closedPolygon(st.persianCoords));
+
+        elBactrian.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('fill-opacity', st.bactrianOp).attr('stroke-opacity', st.bactrianOp > 0 ? 0.7 : 0);
+
+        elBalochi.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('d', closedPolygon(st.balochiCoords))
+          .attr('fill-opacity', st.balochiOp).attr('stroke-opacity', st.balochiOp > 0 ? 0.8 : 0);
+
+        elTurkic.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('d', closedPolygon(st.turkicCoords))
+          .attr('fill-opacity', st.turkicOp).attr('stroke-opacity', st.turkicOp > 0 ? 0.75 : 0);
+
+        elDardic.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('d', closedPolygon(st.dardicCoords));
+
+        elOrmuriBroad.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('fill-opacity', st.ormuriBroadOp).attr('stroke-opacity', st.ormuriBroadOp > 0 ? 0.75 : 0);
+
+        gOrmuriIslands.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('opacity', st.ormuriIslandsOp);
+
+        gUrbanRings.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('opacity', st.urbanRingsOp);
+
+        gNaqelin.transition().duration(dur).ease(d3.easeCubicInOut)
+          .attr('opacity', st.naqelinOp);
+
+        // Contextual Labels
+        ctxEls.forEach(c => {
+          c.grp.transition().duration(dur).attr('opacity', c.stages.includes(idx) ? 1 : 0);
+        });
+
+        // Animated Durand Line (1893)
+        if (st.showDurand) {
+          elDurand.attr('opacity', 0.95)
+            .transition().duration(dur).ease(d3.easeCubicInOut)
+            .attr('stroke-dashoffset', 0)
+            .on('end', () => elDurand.attr('stroke-dasharray', '6,4'));
+          elDurandLabel.transition().delay(dur * 0.45).duration(500).attr('opacity', 1);
+        } else {
+          elDurand.transition().duration(400).attr('opacity', 0)
+            .on('end', () => elDurand.attr('stroke-dasharray', `${durandLen} ${durandLen}`).attr('stroke-dashoffset', durandLen));
+          elDurandLabel.transition().duration(300).attr('opacity', 0);
+        }
+
+        // Animated Migration Arrows (stroke-dashoffset)
+        gArrows.selectAll('*').remove();
+        st.arrows.forEach((a, ai) => {
+          const markerId = a.color === '#52347a' ? 'arr-violet' : 'arr-red';
+          const p = gArrows.append('path')
+            .attr('d', openCurve(a.coords))
+            .attr('fill', 'none')
+            .attr('stroke', a.color)
+            .attr('stroke-width', 2.2)
+            .attr('stroke-linecap', 'round')
+            .attr('marker-end', `url(#${markerId})`);
+
+          const len = p.node().getTotalLength();
+          if (instant) {
+            p.attr('opacity', 0.85);
+          } else {
+            p.attr('stroke-dasharray', `${len} ${len}`)
+              .attr('stroke-dashoffset', len)
+              .attr('opacity', 0.92)
+              .transition().delay(ai * 150).duration(1200).ease(d3.easeCubicOut)
+              .attr('stroke-dashoffset', 0)
+              .transition().delay(1800).duration(800)
+              .attr('opacity', 0.28);
+          }
+        });
+      }
+
+      function tick(now) {
+        const dt = now - lastFrame;
+        lastFrame = now;
+
+        if (isPlaying) {
+          elapsedInStage += dt;
+          if (elapsedInStage >= STAGE_DURATION_MS) {
+            const nextIdx = (currentStage + 1) % STAGES.length;
+            applyStage(nextIdx, false);
+          }
+          const frac = Math.min(1, elapsedInStage / STAGE_DURATION_MS);
+          const totalPct = ((currentStage + frac) / STAGES.length) * 100;
+          elProgress.style.width = `${totalPct.toFixed(2)}%`;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // =========================================================================
+      // 6. MINIMAL 2-BUTTON CONTROLS ("توقف / پخش" & "از نو")
+      // =========================================================================
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const btnReplay = document.getElementById('btn-replay');
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        btnPlayPause.textContent = isPlaying ? 'توقف' : 'پخش';
+        lastFrame = performance.now();
+      });
+
+      btnReplay.addEventListener('click', () => {
+        isPlaying = true;
+        btnPlayPause.textContent = 'توقف';
+        lastFrame = performance.now();
+        applyStage(0, false);
+      });
+
+      window.onload = function () {
+        applyStage(0, true);
+        lastFrame = performance.now();
+        requestAnimationFrame(tick);
+      };
+
+    })();
+  </script>
+</body>
+</html>
